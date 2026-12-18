@@ -16,11 +16,15 @@
 
 .modal-content {
   background: $card-bg;
-  padding: 24px;
+  padding: 20px;
   border-radius: 12px;
   width: 90%;
   max-width: 400px;
   box-shadow: $shadow-xl;
+
+  @media (min-width: 641px) {
+    padding: 24px;
+  }
 
   h3 {
     margin-top: 0;
@@ -52,11 +56,16 @@
 
     button {
       padding: 10px 20px;
+      min-height: 42px;
       border-radius: 8px;
       font-size: 1rem;
       cursor: pointer;
       border: none;
       transition: $transition-base;
+
+      @media (max-width: 640px) {
+        flex: 1;
+      }
 
       &.cancel-btn {
         background: $bg-light;

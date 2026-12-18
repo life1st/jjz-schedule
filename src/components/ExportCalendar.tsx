@@ -72,42 +72,68 @@ export const ExportCalendar = ({ permits, year, device, id = 'export-calendar' }
   useEffect(() => {
     if (calendarRef.current && config.height) {
       const calendarRect = calendarRef.current.getBoundingClientRect()
-      const scale = Number((config.height * 0.7 / calendarRect.height).toFixed(2))
-      if (scale) {
-        setScale(scale)
+      const nextScale = Number((config.height * 0.7 / calendarRect.height).toFixed(2))
+      if (nextScale) {
+        setScale(nextScale)
       }
+    } else {
+      setScale(1)
     }
-  }, [])
+  }, [config.height])
 
   useEffect(() => {
     const isAuto = device === 'auto'
-    if (isAuto) {
-      const ITEM_WIDTH = 330
-      const ITEM_HEIGHT = Math.floor((ITEM_WIDTH / 360) * 320)
-      const pageWidth = window.innerWidth
-      const headerRect = headerRef.current?.getBoundingClientRect()
-      const autoConfig = DEVICE_CONFIGS['auto']
+    const isPreview = id === 'preview-calendar'
 
-      const rowCount = Math.min(Math.floor(pageWidth / ITEM_WIDTH), 4)
+    const updateLayout = () => {
+      if (isAuto) {
+        const pageWidth = window.innerWidth
+        const autoConfig = DEVICE_CONFIGS['auto']
 
-      const calendarHeight = (12 / rowCount) * ITEM_HEIGHT
-      const containerHeight = window.innerHeight - (headerRect?.height || 120) - (autoConfig.padding * 2 || 0)
-      const scale = Number((containerHeight / calendarHeight).toFixed(2))
+        if (pageWidth < 768) {
+          const horizontalPadding = isPreview ? 24 : 0
+          setConfig({
+            ...autoConfig,
+            width: Math.max(300, pageWidth - horizontalPadding),
+            cols: 1,
+            padding: 16,
+            scale: 0.7
+          })
+          return
+        }
 
-      setConfig({
-        ...autoConfig,
-        width: pageWidth,
-        cols: rowCount,
-        scale
-      })
-    } else {
-      setConfig(DEVICE_CONFIGS[device])
+        const ITEM_WIDTH = 330
+        const ITEM_HEIGHT = Math.floor((ITEM_WIDTH / 360) * 320)
+        const headerRect = headerRef.current?.getBoundingClientRect()
+        const rowCount = Math.max(1, Math.min(Math.floor(pageWidth / ITEM_WIDTH), 4))
+        const calendarHeight = (12 / rowCount) * ITEM_HEIGHT
+        const containerHeight = window.innerHeight - (headerRect?.height || 120) - (autoConfig.padding * 2 || 0)
+        const computedScale = Number((containerHeight / calendarHeight).toFixed(2))
+
+        setConfig({
+          ...autoConfig,
+          width: pageWidth,
+          cols: rowCount,
+          scale: Math.max(0.45, Math.min(computedScale, 1.2))
+        })
+      } else {
+        setConfig(DEVICE_CONFIGS[device])
+      }
     }
+
+    updateLayout()
     setIsLoaded(true)
+
+    if (isAuto) {
+      window.addEventListener('resize', updateLayout)
+    }
     return () => {
+      if (isAuto) {
+        window.removeEventListener('resize', updateLayout)
+      }
       setIsLoaded(false)
     }
-  }, [device])
+  }, [device, id])
 
   return (
     <div 

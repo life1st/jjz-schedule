@@ -11,12 +11,12 @@
 @media (max-width: 640px) {
   .preview-toolbar-container {
     top: auto;
-    bottom: 1.5rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     right: 50%;
     transform: translateX(50%);
-    width: 90%;
+    width: calc(100% - 1.5rem);
     display: flex;
-      justify-content: center;
-      max-width: 90vw;
+    justify-content: center;
+    max-width: calc(100vw - 1.5rem);
   }
 }

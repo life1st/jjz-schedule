@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useLocation, useParams } from 'react-router-dom'
 import { ExportCalendar } from '../components/ExportCalendar'
 import { Permit } from '../types/permit'
-import { ExportDevice } from '../constants/export'
+import { ExportDevice, DEVICE_CONFIGS } from '../constants/export'
 import { loadPermitsFromStorage } from '../utils/shareUtils'
 import { PreviewToolbar } from '../components/PreviewToolbar'
 import { ActionToolbar, ActionItem } from '../components/common/ActionButton'
@@ -18,6 +18,17 @@ export default function PreviewPage() {
   const [exportDevice, setExportDevice] = useState<ExportDevice>('auto')
   const [year, setYear] = useState<number>(yearParam ? parseInt(yearParam, 10) : new Date().getFullYear())
   const [isEmpty, setIsEmpty] = useState<boolean>(false)
+  const [viewportWidth, setViewportWidth] = useState<number>(() => window.innerWidth)
+
+  useEffect(() => {
+    const handleResize = () => setViewportWidth(window.innerWidth)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const previewZoom = exportDevice === 'auto'
+    ? 1
+    : Math.min(1, Math.max(0.2, (viewportWidth - (viewportWidth < 768 ? 24 : 80)) / DEVICE_CONFIGS[exportDevice].width))
 
   useEffect(() => {
     // Load permits from localStorage
@@ -74,12 +85,14 @@ export default function PreviewPage() {
 
       {permits.length ? (
         <>
-          <ExportCalendar
-            permits={permits}
-            year={year}
-            device={exportDevice}
-            id="preview-calendar"
-          />
+          <div className="preview-stage" style={{ zoom: previewZoom }}>
+            <ExportCalendar
+              permits={permits}
+              year={year}
+              device={exportDevice}
+              id="preview-calendar"
+            />
+          </div>
           <PreviewToolbar
             currentDevice={exportDevice}
             onDeviceChange={setExportDevice}
